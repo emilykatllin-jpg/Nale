@@ -1,0 +1,4 @@
+# O Netlify publica só a pasta site/ (as ferramentas e instruções não vão para o ar).
+[build]
+  publish = "site"
+  command = ""
