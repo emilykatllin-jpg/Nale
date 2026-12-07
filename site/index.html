@@ -369,6 +369,7 @@ dialog form{display:flex;flex-direction:column;max-height:inherit}
 .fhelp{font-size:.72rem;color:var(--muted)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:420px){.two{grid-template-columns:1fr}}
+.shipline{display:flex;justify-content:space-between;align-items:baseline;font-size:.86rem;color:var(--muted)}
 .total{display:flex;justify-content:space-between;align-items:baseline}
 .total span:first-child{color:var(--muted);font-size:.9rem}
 .total b{font-size:1.3rem;font-weight:600}
@@ -468,7 +469,7 @@ dialog form{display:flex;flex-direction:column;max-height:inherit}
         <fieldset class="f recv"><legend>Como deseja receber?</legend>
           <div class="recvopts">
             <label class="ro"><input type="radio" name="cEnt" value="Retirada" checked><b>Retirada</b><small>Combine com nossa vendedora</small></label>
-            <label class="ro"><input type="radio" name="cEnt" value="Entrega"><b>Entrega</b><small>Consulte a taxa de entrega</small></label>
+            <label class="ro"><input type="radio" name="cEnt" value="Entrega"><b>Entrega</b><small>Taxa de entrega a consultar</small></label>
           </div>
         </fieldset>
         <label class="f" id="endWrap" hidden><span>Endereço para entrega</span><input id="cEnd" autocomplete="street-address" placeholder="Rua, número e bairro"><small class="fhelp">Usamos o endereço para consultar a taxa de entrega.</small></label>
@@ -477,7 +478,8 @@ dialog form{display:flex;flex-direction:column;max-height:inherit}
       </div>
     </div>
     <div class="df" id="bagFoot">
-      <div class="total"><span>Total</span><b class="num" id="bagTotal">R$ 0,00</b></div>
+      <div class="shipline" id="shipLine" hidden><span>Entrega</span><span>A consultar</span></div>
+      <div class="total"><span id="totalLbl">Total</span><b class="num" id="bagTotal">R$ 0,00</b></div>
       <div class="err" id="bagErr" hidden></div>
       <a class="btn btn-red" id="waGo" href="#" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
       <div class="note" id="beforeSend">Após enviar, confirmaremos seu pedido e a disponibilidade pelo WhatsApp.</div>
@@ -719,10 +721,10 @@ function orderText(){
   const nome=$("#cNome").value.trim(),ent=entVal(),end=$("#cEnd").value.trim(),pag=$("#cPag").value,obs=$("#cObs").value.trim();
   const tot=bag.reduce((a,i)=>a+i.qtd*i.preco,0);
   const itens=bag.map(i=>`Produto: ${i.nome}\nCor: ${i.cor}\nTamanho: ${i.tam}\nQuantidade: ${i.qtd}\nValor: ${brl(i.qtd*i.preco)}`).join("\n\n");
-  return`Olá! Vim pelo site da Nale e gostaria de fazer este pedido.\n\n*Pedido Nale*\n\n${itens}\n\n*Total: ${brl(tot)}*\n\nNome: ${nome}\nRecebimento: ${ent==="Entrega"?"Entrega (consultar taxa)":"Retirada (combinar)"}${ent==="Entrega"&&end?`\nEndereço: ${end}`:""}\nPagamento: ${pag}${obs?`\nObservação: ${obs}`:""}\n\nAguardo a confirmação da disponibilidade.`;
+  return`Olá! Vim pelo site da Nale e gostaria de fazer este pedido.\n\n*Pedido Nale*\n\n${itens}\n\n${ent==="Entrega"?`*Total das peças: ${brl(tot)}*\nEntrega: a consultar`:`*Total: ${brl(tot)}*`}\n\nNome: ${nome}\nRecebimento: ${ent==="Entrega"?"Entrega (taxa a consultar)":"Retirada (combinar)"}${ent==="Entrega"&&end?`\nEndereço: ${end}`:""}\nPagamento: ${pag}${obs?`\nObservação: ${obs}`:""}\n\nAguardo a confirmação da disponibilidade.`;
 }
 function entVal(){const r=document.querySelector('input[name="cEnt"]:checked');return r?r.value:"Retirada"}
-function updWa(){$("#waGo").href=waLink(orderText());const e=entVal()==="Entrega";$("#endWrap").hidden=!e;$("#cObs").placeholder=e?"Ex.: ponto de referência":"Ex.: melhor horário para retirar"}
+function updWa(){$("#waGo").href=waLink(orderText());const e=entVal()==="Entrega";$("#endWrap").hidden=!e;$("#shipLine").hidden=!e;$("#totalLbl").textContent=e?"Total das peças":"Total";$("#cObs").placeholder=e?"Ex.: ponto de referência":"Ex.: melhor horário para retirar"}
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const cardEl=b.closest(".card[data-id]");
