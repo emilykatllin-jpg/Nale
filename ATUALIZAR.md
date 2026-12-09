@@ -32,12 +32,13 @@ preço, cor, tamanho, estoque, medida nem informação de modelo.
    (ex.: `{"img/conjunto-bali.jpg": "site/img/conjunto-bali.jpg"}`).
    Se o artifact tiver mudanças feitas por outra pessoa, juntar as mudanças antes de publicar, nunca sobrescrever.
 8. **Resumo final em português:** peças novas, preços, estoque que mudou, produtos sem foto que ficaram de fora
-   (`sem_foto_fora_do_site`) e cores sem tom definido (`cores_sem_tom_definido`, que aparecem cinza no site).
+   (`sem_foto_fora_do_site`), peças ocultas pela Nalanda (`ocultos_pela_nalanda`) e cores sem tom definido (`cores_sem_tom_definido`, que aparecem cinza no site).
 
 ## Regras
 
 - Nunca escrever no banco de dados do app. Ele é da Nalanda.
 - Produto sem foto não entra no site até ganhar uma foto.
+- Produto marcado como oculto na aba "Site" do app (`ocultoSite`) não entra no site. Ao desmarcar, volta com tudo como estava (nada é apagado).
 - A cor de cada foto vem do app (campo de cor da foto). Se a foto não tiver cor no app, vale o que está em
   `cor_das_fotos` no `catalogo-config.json` (preenchido só quando a cor era óbvia na foto).
 - Não colocar dados de clientes neste repositório.

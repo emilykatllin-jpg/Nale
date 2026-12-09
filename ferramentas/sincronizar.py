@@ -13,6 +13,7 @@ cria as fotos novas (versão da vitrine + versão grande para o zoom), e gera
 build/artifact.html (a mesma página no formato do link do Claude).
 Nunca inventa dados: preço, cores, tamanhos e estoque vêm do app.
 Produtos sem foto ficam fora do site até receberem uma foto.
+Produtos marcados como ocultos na aba "Site" do app (campo ocultoSite) também ficam fora; ao desmarcar, voltam como estavam.
 Imprime um resumo em JSON no final.
 """
 import argparse, datetime, glob, json, os, re, shutil, sys, unicodedata
@@ -73,12 +74,15 @@ def main():
         mapa[asset] = fn
         return "img/" + fn
 
-    prods, vistos, sem_foto = [], {}, []
+    prods, vistos, sem_foto, ocultos = [], {}, [], []
     arquivos = sorted(f for f in glob.glob(os.path.join(a.produtos, "*.json")) if not os.path.basename(f).startswith("."))
     for f in arquivos:
         k = os.path.basename(f)[:-5]
         d = json.load(open(f))
         if d.get("exemplo"):
+            continue
+        if d.get("ocultoSite"):          # a Nalanda escolheu ocultar do site (aba Site do app); nada é apagado
+            ocultos.append(d.get("nome", "").strip())
             continue
         vs = d.get("variantes") or [{"cor": d.get("cor") or "Única", "estoque": d.get("estoque", {})}]
         sig = (d.get("nome", "").strip().lower(), json.dumps(vs, sort_keys=True))
@@ -165,7 +169,7 @@ def main():
     open(os.path.join(BUILD, "artifact.html"), "w").write(CABECALHO_ARTIFACT + corpo)
 
     print(json.dumps({"ok": True, "data_estoque": data, "produtos_no_site": len(prods),
-                      "mudancas": comparar(antigo, prods), "sem_foto_fora_do_site": sem_foto,
+                      "mudancas": comparar(antigo, prods), "sem_foto_fora_do_site": sem_foto, "ocultos_pela_nalanda": sorted(ocultos),
                       "cores_sem_tom_definido": cores_sem_tom, "fotos_novas": novas_criadas, "avisos": avisos},
                      ensure_ascii=False, indent=1))
 
